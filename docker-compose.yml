@@ -1,0 +1,38 @@
+services:
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      # Optional: enables Claude synthesis for /interpret + chat. Falls back to
+      # rule-based text when unset. Reads from your shell env.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      # Auth/JWT — set a strong secret in production.
+      JWT_SECRET: ${JWT_SECRET:-dev-insecure-secret-change-me}
+      # Return OTP in API response for local testing. Set "false" in prod.
+      DEV_RETURN_OTP: ${DEV_RETURN_OTP:-true}
+      # Email (SMTP) for real OTP delivery; unset = OTP only logged/returned.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      # Razorpay — set both to enable real wallet top-ups; unset = mock mode.
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      # Chat billing (paise). Default: ₹10/min, first 60s free.
+      CHAT_RATE_PAISE_PER_MIN: ${CHAT_RATE_PAISE_PER_MIN:-1000}
+      CHAT_FREE_SECONDS: ${CHAT_FREE_SECONDS:-60}
+      # Optional: Google Maps geocoding fallback for places the offline DB lacks.
+      # Unset = offline-only. Key stays server-side.
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+    # For sub-arcsecond precision, mount Swiss Ephemeris files and set the path:
+    # environment:
+    #   SWE_EPHE_PATH: /ephe
+    # volumes:
+    #   - ./ephe:/ephe:ro
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
